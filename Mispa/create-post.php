@@ -28,6 +28,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $linkUrl = trim($_POST['link_url'] ?? '');
     $postType = $_POST['post_type'] ?? 'text';
     
+    // Auto-detect image if one was uploaded, bypassing the form tab value.
+    // This provides a fallback in case the frontend CSS/JS breaks and the user just uses the file input.
+    if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
+        $postType = 'image';
+    }
+    
     if (!$communityId) {
         $error = 'Please select a community.';
     } elseif (empty($title)) {
@@ -141,7 +147,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             
             <!-- Text Content -->
-            <div id="text-content-field">
+            <div id="text-content-field" style="display: block;">
                 <label for="content" class="block text-sm font-medium text-mispa-text mb-2">Content</label>
                 <textarea id="content" name="content" rows="8"
                           class="w-full bg-mispa-gray border border-mispa-lightgray rounded-lg px-4 py-3 text-mispa-text placeholder-mispa-muted focus:outline-none focus:border-mispa-orange resize-none transition-colors"
@@ -149,7 +155,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             
             <!-- Link URL -->
-            <div id="link-content-field" class="hidden">
+            <div id="link-content-field" class="hidden" style="display: none;">
                 <label for="link_url" class="block text-sm font-medium text-mispa-text mb-2">URL</label>
                 <input type="url" id="link_url" name="link_url"
                        class="w-full bg-mispa-gray border border-mispa-lightgray rounded-lg px-4 py-3 text-mispa-text placeholder-mispa-muted focus:outline-none focus:border-mispa-orange transition-colors"
@@ -158,7 +164,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             
             <!-- Image Upload -->
-            <div id="image-content-field" class="hidden">
+            <div id="image-content-field" class="hidden" style="display: none;">
                 <label for="image" class="block text-sm font-medium text-mispa-text mb-2">Upload Image</label>
                 <div class="border-2 border-dashed border-mispa-lightgray rounded-lg p-8 text-center hover:border-mispa-orange transition-colors cursor-pointer" onclick="document.getElementById('image').click()">
                     <input type="file" id="image" name="image" accept="image/*" class="hidden" onchange="previewImage(this)">
@@ -208,7 +214,12 @@ function setPostType(type) {
     activeTab.classList.add('text-mispa-orange', 'border-mispa-orange');
     activeTab.classList.remove('text-mispa-muted', 'border-transparent');
     
-    // Update fields
+    // Update fields visibility using inline styles for resilience
+    document.getElementById('text-content-field').style.display = (type === 'text') ? 'block' : 'none';
+    document.getElementById('link-content-field').style.display = (type === 'link') ? 'block' : 'none';
+    document.getElementById('image-content-field').style.display = (type === 'image') ? 'block' : 'none';
+    
+    // Also toggle the hidden class for good measure
     document.getElementById('text-content-field').classList.toggle('hidden', type !== 'text');
     document.getElementById('link-content-field').classList.toggle('hidden', type !== 'link');
     document.getElementById('image-content-field').classList.toggle('hidden', type !== 'image');

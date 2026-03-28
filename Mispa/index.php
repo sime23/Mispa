@@ -30,7 +30,7 @@ $db = getDB();
 $totalPosts = $db->query("SELECT COUNT(*) FROM posts")->fetchColumn();
 $totalPages = ceil($totalPosts / $limit);
 
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . './includes/header.php';
 ?>
 
 <!-- Sort Tabs -->

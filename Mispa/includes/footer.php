@@ -246,13 +246,17 @@
         function showReportModal(postId = null, commentId = null) {
             reportPostId = postId;
             reportCommentId = commentId;
-            document.getElementById('reportModal').classList.add('active');
+            const modal = document.getElementById('reportModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
         
         function closeReportModal() {
             reportPostId = null;
             reportCommentId = null;
-            document.getElementById('reportModal').classList.remove('active');
+            const modal = document.getElementById('reportModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
             document.getElementById('reportReason').value = '';
             document.getElementById('reportDetails').value = '';
         }
