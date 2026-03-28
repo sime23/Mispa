@@ -1,0 +1,36 @@
+server {
+    listen 80;
+    server_name yourdomain.com;
+    root /var/www/mispa; # Update this to your project's root directory
+
+    index index.php index.html;
+
+    # Important: This replaces Apache's "Options +MultiViews"
+    # It tells Nginx to look for a file, a directory, and finally a .php file with the same name.
+    location / {
+        try_files $uri $uri/ $uri.php$is_args$args;
+    }
+
+    # Handle PHP execution
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        
+        # Depending on your OS and PHP version, use one of the following:
+        # For Ubuntu/Debian:
+        fastcgi_pass unix:/var/run/php/php8.2-fpm.sock; 
+        
+        # For Windows/Laragon Nginx:
+        # fastcgi_pass 127.0.0.1:9000;
+    }
+
+    # Hide sensitive files
+    location ~ /\.ht {
+        deny all;
+    }
+
+    # Browser caching for static assets
+    location ~* \.(jpg|jpeg|png|gif|ico|css|js|webp)$ {
+        expires 30d;
+        add_header Cache-Control "public, no-transform";
+    }
+}
